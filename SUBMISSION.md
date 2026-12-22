@@ -17,6 +17,7 @@ Copy-paste each section directly into the Open Agentic Web Challenge Devpost sub
 - **Self-Inspect Deep Link:** `https://agent-passport-ruby.vercel.app/?manifest=https://agent-passport-ruby.vercel.app/agent-manifest.json`
 - **Live Cross-Origin Deep Link (Shutdown Clerk):** `https://agent-passport-ruby.vercel.app/?manifest=https://shutdown-clerk.pages.dev/`
 - **Public GitHub Repository:** `https://github.com/kaianuar/agent-passport`
+- **Community Directory PR:** `https://github.com/cognizant-ai-labs/agentic-web/pull/324`
 
 ---
 
@@ -69,5 +70,5 @@ Most people will not read raw JSON and `.network.json` files by hand before clic
 - [x] **Vercel public access:** Confirmed Deployment Protection is OFF on `agent-passport-ruby.vercel.app` (all 6 partner endpoints returned HTTP 200 with `Access-Control-Allow-Origin: *`, verified 2026-12-12).
 - [x] **Live validator pass:** `node ./spec/agentify-website/scripts/check_partner.mjs https://agent-passport-ruby.vercel.app/agent_passport` passed with 0 errors (verified 2026-12-12).
 - [ ] **Demo video recorded (<2:00):** Record voiced screen capture following `DEMO_SCRIPT.md`, upload to YouTube or Vimeo (public or unlisted), and paste the link into Devpost.
-- [ ] **Screenshots & thumbnail:** Capture 3 clean screenshots (1. Manifest summary + flags, 2. Confirmation dialog paused on `issue_receipt`, 3. `Verified match` receipt + Export JSON) and upload to Devpost.
+- [ ] **Screenshots & thumbnail:** `screenshots/01-summary-and-flags.png` and `og-card.png` thumbnail are ready; capture 2 interactive screenshots during demo recording (confirmation dialog paused on `issue_receipt`, and `Verified match` receipt + Export JSON) and upload to Devpost.
 - [ ] **Human review & submit:** Review all Devpost fields, rules checkboxes, and click Submit before **11 Jan 2027 16:00 UTC (12 Jan 2027 12:00 a.m. MYT)**.
