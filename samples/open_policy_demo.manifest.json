@@ -1,0 +1,60 @@
+{
+  "brand": "Harbor Hub Concierge (Open-Policy Demo)",
+  "networks": [
+    {
+      "name": "harbor_hub_concierge",
+      "front_man": "concierge_router",
+      "hocon": "./open_policy_demo.network.json",
+      "description": "Illustrative sample manifest showing all five Agent Passport flags: open peer policy, empty allowed_peers, state-changing action names, hosted deployment mode, and an active MCP facade.",
+      "tags": [
+        "demo",
+        "hosted",
+        "mcp-facade"
+      ],
+      "sample_queries": [
+        "Find ferry departures and book two tickets.",
+        "Cancel order HUB-4421 and issue a refund request."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "open",
+    "deny_origins": [],
+    "note": "Open peer policy demo: any third-party peer origin may be requested after browser consent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "harbor_hub_concierge",
+    "front_man": "concierge_router",
+    "available": true,
+    "endpoint": "https://demo.harborhub.example/mcp",
+    "reason": "Public MCP facade hosted by the demo application server."
+  },
+  "deployment": {
+    "mode": "hosted",
+    "self_contained_runtime": false,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_catalog",
+      "search_departures",
+      "create_reservation",
+      "submit_order",
+      "cancel_order",
+      "delete_saved_trip"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+spec/
+PLAN.md
+SUBMISSION.md
+.git/
+.DS_Store
+.env*

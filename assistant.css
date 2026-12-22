@@ -1,0 +1,217 @@
+/* Agent Passport assistant layout & runtime theme (zero external CDNs). */
+.assistant {
+  margin-top: 6px;
+}
+
+.assistant-note {
+  margin: 6px 0 8px;
+  font-size: 13px;
+  color: var(--text-muted, #4b5563);
+}
+
+#assistant-status {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--surface-subtle, #f1f5f9);
+  border: 1px solid var(--border, #d8e0e8);
+  font-size: 13px;
+  color: var(--text-muted, #4b5563);
+}
+
+/* Runtime CSS custom properties aligned with Agent Passport's teal palette.
+   Both --ns-primary (#0f766e) and --ns-accent (#0d5f59) exceed 4.5:1 contrast with white. */
+#agent-app {
+  --ns-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #111827;
+  --ns-primary: #0f766e;
+  --ns-accent: #0d5f59;
+  --ns-border: #d8e0e8;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #f6f7f9;
+  --ns-muted: #4b5563;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.assistant-panels > * {
+  min-width: 0;
+}
+
+/* Set height once the runtime mounts so a failed load leaves no empty box. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: 580px;
+}
+
+#agent-app .ns-chat {
+  background: var(--ns-bg);
+}
+
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] {
+  width: auto;
+}
+
+#agent-app .ns-header {
+  flex-wrap: wrap;
+}
+
+#agent-app .ns-settings-body label {
+  margin: 4px 0;
+  font-weight: 400;
+}
+
+#agent-app .ns-w-label {
+  font-family: inherit;
+}
+
+#agent-app .ns-widget label {
+  margin: 0;
+}
+
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle {
+  font-weight: 400;
+}
+
+#agent-app .ns-w-toggle {
+  font-size: 13px;
+}
+
+#agent-app button {
+  margin: 0;
+}
+
+#agent-app .ns-w-choice {
+  color: var(--ns-fg);
+}
+
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover {
+  background: transparent;
+}
+
+#agent-app .ns-w-choice:disabled:hover {
+  background: #fafbfc;
+}
+
+#agent-app .ns-consent {
+  background: #fffbeb;
+}
+
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status {
+  display: none;
+}
+
+#agent-app .ns-msg {
+  overflow-wrap: break-word;
+}
+
+#agent-app .ns-consent-actions {
+  flex-wrap: wrap;
+}
+
+#agent-app .ns-consent-actions button {
+  white-space: nowrap;
+}
+
+/* Browser-owned confirmation dialog added to <body> by site.js and runtime. */
+body > dialog.assistant-review {
+  max-width: 620px;
+  width: 90%;
+  max-height: 85vh;
+  overflow: auto;
+  border: 1px solid #94a3b8;
+  border-radius: 10px;
+  padding: 22px 24px;
+  font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #111827;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+}
+
+body > dialog.assistant-review::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+body > dialog.assistant-review h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+body > dialog.assistant-review dl {
+  display: grid;
+  grid-template-columns: fit-content(38%) 1fr;
+  gap: 6px 16px;
+  margin: 12px 0;
+  padding: 12px;
+  background: #f1f5f9;
+  border: 1px solid #d8e0e8;
+  border-radius: 6px;
+}
+
+body > dialog.assistant-review dt {
+  font-weight: 600;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+body > dialog.assistant-review dd {
+  margin: 0;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+body > dialog.assistant-review details {
+  margin: 12px 0;
+}
+
+body > dialog.assistant-review pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f6f7f9;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #d8e0e8;
+  font-size: 12px;
+}
+
+body > dialog.assistant-review button {
+  margin-right: 8px;
+  padding: 9px 15px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #0f766e;
+  color: #ffffff;
+  border: 1px solid #0f766e;
+}
+
+body > dialog.assistant-review .assistant-decline {
+  background: transparent;
+  color: #111827;
+  border: 1px solid #94a3b8;
+}
+
+@media (max-width: 760px) {
+  .assistant-panels {
+    grid-template-columns: 1fr;
+  }
+
+  body > dialog.assistant-review dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  body > dialog.assistant-review dd {
+    margin-bottom: 8px;
+  }
+}

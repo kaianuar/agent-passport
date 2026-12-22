@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "description": "Illustrative hosted multi-agent concierge network demonstrating external peer links and an MCP tool descriptor."
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 10,
+  "tools": [
+    {
+      "name": "concierge_router",
+      "function": {
+        "description": "Routes visitor trip requests to internal lookup agents or external partner networks.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Plain-language trip request."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "Route read requests to schedule_specialist and confirm before calling any state-changing website_* actions.",
+      "tools": [
+        "schedule_specialist",
+        "https://peer.example/transit"
+      ]
+    },
+    {
+      "name": "schedule_specialist",
+      "function": {
+        "description": "Queries live ferry schedules through an external MCP server.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Schedule query."
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      "instructions": "Use only grounded results from the ferry MCP tool.",
+      "tools": [
+        {
+          "url": "https://tools.harborhub.example/mcp",
+          "tools": [
+            "list_departures",
+            "check_dock_status"
+          ]
+        }
+      ]
+    }
+  ]
+}

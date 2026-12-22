@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e6f4f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="24" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="112" y="112" width="84" height="84" rx="18" fill="#0f766e"/>
+  <text x="154" y="168" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="36" font-weight="700" fill="#ffffff">AP</text>
+  <text x="220" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="48" font-weight="700" fill="#0f172a">Agent Passport</text>
+  <text x="220" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="500" fill="#0f766e">Open Agentic Web Manifest Inspector (MVP Profile 0.3)</text>
+
+  <text x="112" y="278" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="600" fill="#1e293b">Inspect public agent manifests before letting them act.</text>
+  <text x="112" y="324" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" fill="#475569">Static, zero-server site with neutral policy flags, BYOK assistant,</text>
+  <text x="112" y="358" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" fill="#475569">SHA-256 drift detection, and human-confirmed local receipts.</text>
+
+  <rect x="112" y="420" width="210" height="48" rx="24" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="217" y="451" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="600" fill="#0f766e">Zero Server</text>
+
+  <rect x="342" y="420" width="260" height="48" rx="24" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="472" y="451" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="600" fill="#0f766e">5 Neutral Policy Flags</text>
+
+  <rect x="622" y="420" width="290" height="48" rx="24" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="767" y="451" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="600" fill="#0f766e">SHA-256 Drift Detection</text>
+
+  <text x="112" y="524" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#64748b">https://agent-passport-ruby.vercel.app</text>
+</svg>

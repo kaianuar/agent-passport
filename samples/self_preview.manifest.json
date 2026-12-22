@@ -1,0 +1,79 @@
+{
+  "brand": "Agent Passport",
+  "networks": [
+    {
+      "name": "agent_passport",
+      "front_man": "passport_assistant",
+      "hocon": "./self_preview.network.json",
+      "description": "Inspect public Open Agentic Web manifests, review neutral capability and policy flags, and record scoped local browser receipts.",
+      "tags": [
+        "open-agentic-web",
+        "inspector",
+        "static"
+      ],
+      "sample_queries": [
+        "What does the currently loaded manifest allow, and do I have a local receipt for it?",
+        "Inspect the Tidewhistle Guesthouse sample and explain any flags.",
+        "Issue a scoped local receipt for read-only inspection."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Agent Passport inspects public manifests via browser fetch and does not call partner agent networks in v1."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "agent_passport",
+    "front_man": "passport_assistant",
+    "available": false,
+    "reason": "Static browser-only bundle; no server-side MCP facade."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "agent_passport",
+        "front_man": "passport_assistant",
+        "aliases": [
+          "agent_passport",
+          "passport_assistant"
+        ],
+        "url": "agent_passport"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_state",
+      "inspect_manifest",
+      "check_receipt",
+      "issue_receipt"
+    ]
+  }
+}

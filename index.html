@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Passport | Open Agentic Web Manifest Inspector</title>
+  <meta name="description" content="Static, zero-server Open Agentic Web site for inspecting public agent network manifests and recording scoped local receipts.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Agent Passport | Open Agentic Web Manifest Inspector">
+  <meta property="og:description" content="Inspect public Open Agentic Web manifests before letting them act, review factual policy flags without a security verdict, and record scoped local receipts.">
+  <meta property="og:url" content="https://agent-passport-ruby.vercel.app/">
+  <meta property="og:image" content="https://agent-passport-ruby.vercel.app/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Agent Passport | Open Agentic Web Manifest Inspector">
+  <meta name="twitter:description" content="Static, zero-server Open Agentic Web site for inspecting public agent manifests and recording scoped local receipts.">
+  <meta name="twitter:image" content="https://agent-passport-ruby.vercel.app/og-card.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assistant.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">AP</div>
+        <div>
+          <h1 class="site-title">Agent Passport</h1>
+          <p class="site-subtitle">Inspect a public Open Agentic Web manifest before letting it act, then record a scoped local receipt.</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="pill pill-neutral">MVP Profile 0.3</span>
+        <span class="pill pill-accent">Static &bull; Zero-Server</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Input & Sample Controls -->
+    <section class="card input-card" aria-labelledby="inspect-heading">
+      <div class="card-header-row">
+        <h2 id="inspect-heading" class="section-title">Inspect a Public Agent Network</h2>
+        <span class="muted-note">Public fetch uses <code>credentials: "omit"</code> (Spec 3.4)</span>
+      </div>
+
+      <form id="manifest-form" class="url-form" novalidate>
+        <label for="manifest-url-input" class="sr-only">Public agent network or manifest URL</label>
+        <input
+          id="manifest-url-input"
+          type="url"
+          class="text-input"
+          placeholder="https://site.example/network_name or https://site.example/agent-manifest.json"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button id="inspect-url-btn" type="submit" class="btn btn-primary">Inspect URL</button>
+      </form>
+
+      <div class="samples-row" role="group" aria-label="Built-in samples">
+        <span class="samples-label">Built-in samples:</span>
+        <button type="button" class="btn btn-chip" data-sample="tidewhistle_guesthouse">Tidewhistle Guesthouse</button>
+        <button type="button" class="btn btn-chip" data-sample="self">Agent Passport (Self)</button>
+        <button type="button" class="btn btn-chip" data-sample="open_policy_demo">Open-Policy Demo (All 5 Flags)</button>
+      </div>
+
+      <details id="paste-json-drawer" class="drawer">
+        <summary class="drawer-summary">CORS blocked or offline? Paste or drop JSON files instead</summary>
+        <div class="drawer-body">
+          <div id="json-drop-zone" class="drop-zone" tabindex="0">
+            Drop <code>agent-manifest.json</code> (and optional <code>*.network.json</code>) here, or paste JSON below.
+          </div>
+          <div class="paste-grid">
+            <div class="field-group">
+              <label for="paste-manifest-input" class="field-label">agent-manifest.json (required)</label>
+              <textarea
+                id="paste-manifest-input"
+                class="code-textarea"
+                rows="6"
+                placeholder='{"brand": "Example Site", "networks": [{"name": "main", "front_man": "assistant", "hocon": "./main.network.json"}]}'
+                spellcheck="false"
+              ></textarea>
+            </div>
+            <div class="field-group">
+              <label for="paste-network-input" class="field-label">*.network.json (optional)</label>
+              <textarea
+                id="paste-network-input"
+                class="code-textarea"
+                rows="6"
+                placeholder='{"metadata": {"description": "..."}, "tools": [...]}'
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </div>
+          <div class="drawer-actions">
+            <button id="inspect-pasted-btn" type="button" class="btn btn-secondary">Inspect Pasted JSON</button>
+          </div>
+        </div>
+      </details>
+
+      <div id="status-banner" class="banner hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="workspace-grid">
+      <!-- Left Column: Summary, Flags, Network Graph -->
+      <div class="workspace-primary">
+        <section class="card" aria-labelledby="summary-heading">
+          <div class="card-header-row">
+            <div>
+              <h2 id="summary-heading" class="section-title">Manifest Summary</h2>
+              <p id="summary-source-url" class="mono-subtext">Loading sample...</p>
+            </div>
+            <div id="network-selector-wrap" class="network-selector-wrap hidden">
+              <label for="network-selector" class="field-label-inline">Network:</label>
+              <select id="network-selector" class="select-input"></select>
+            </div>
+          </div>
+
+          <div class="fingerprint-bar">
+            <div class="fingerprint-item">
+              <span class="fingerprint-label">Manifest SHA-256</span>
+              <code id="manifest-fingerprint" class="fingerprint-code">n/a</code>
+              <button id="copy-fingerprint-btn" type="button" class="btn btn-xs">Copy</button>
+            </div>
+            <div class="fingerprint-item">
+              <span class="fingerprint-label">Network SHA-256</span>
+              <code id="network-fingerprint" class="fingerprint-code">n/a</code>
+            </div>
+          </div>
+
+          <dl class="summary-grid">
+            <div class="summary-cell">
+              <dt>Brand</dt>
+              <dd id="field-brand">-</dd>
+            </div>
+            <div class="summary-cell">
+              <dt>Networks</dt>
+              <dd id="field-networks">-</dd>
+            </div>
+            <div class="summary-cell">
+              <dt>Front Agent</dt>
+              <dd id="field-front-agent">-</dd>
+            </div>
+            <div class="summary-cell">
+              <dt>Peer Policy</dt>
+              <dd id="field-peer-policy">-</dd>
+            </div>
+            <div class="summary-cell">
+              <dt>Allowed Peers</dt>
+              <dd>
+                <div id="field-allowed-peers">-</div>
+                <ul id="allowed-peers-list" class="compact-list"></ul>
+              </dd>
+            </div>
+            <div class="summary-cell">
+              <dt>Deployment Mode</dt>
+              <dd>
+                <div id="field-deployment-mode">-</div>
+                <div id="deployment-flags-meta" class="meta-chips"></div>
+              </dd>
+            </div>
+            <div class="summary-cell summary-cell-wide">
+              <dt>Agent MCP Availability</dt>
+              <dd id="field-agent-mcp">-</dd>
+            </div>
+            <div class="summary-cell summary-cell-wide">
+              <dt>Declared Actions (<code>actions.agentTools</code>)</dt>
+              <dd>
+                <div id="field-declared-actions">-</div>
+                <div id="declared-actions-list" class="action-chips"></div>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card" aria-labelledby="flags-heading">
+          <div class="card-header-row">
+            <h2 id="flags-heading" class="section-title">Observed Flags &amp; Spec Notices</h2>
+            <span id="flags-count-badge" class="pill pill-neutral">0 flags</span>
+          </div>
+          <p class="disclaimer-line">
+            Flags are factual observations from public files, not a security verdict or trust guarantee (Spec Section 5).
+          </p>
+          <ul id="flags-list" class="flags-list"></ul>
+
+          <div id="notices-section" class="notices-section hidden">
+            <h3 class="subsection-title">Secondary Spec Notices</h3>
+            <ul id="notices-list" class="notices-list"></ul>
+          </div>
+        </section>
+
+        <section class="card">
+          <details id="network-graph-drawer" class="drawer drawer-flush">
+            <summary id="network-graph-summary" class="drawer-summary">Network Graph &amp; External Tools</summary>
+            <div id="network-graph-body" class="drawer-body"></div>
+          </details>
+        </section>
+      </div>
+
+      <!-- Right Column: Scoped Local Receipt, Saved Receipts, Share/Embed -->
+      <aside class="workspace-secondary">
+        <section class="card receipt-card" aria-labelledby="receipt-heading">
+          <div class="card-header-row">
+            <h2 id="receipt-heading" class="section-title">Scoped Local Receipt</h2>
+            <span id="receipt-status-badge" class="pill pill-neutral">No receipt</span>
+          </div>
+
+          <p id="receipt-status-detail" class="muted-text">
+            No local receipt recorded for this target yet.
+          </p>
+          <ul id="receipt-drift-list" class="drift-list hidden"></ul>
+
+          <div class="drift-demo-row">
+            <button id="simulate-drift-btn" type="button" class="btn btn-secondary btn-xs" disabled title="Issue a local receipt first to test drift detection.">
+              Simulate Manifest Drift
+            </button>
+            <span id="simulate-drift-hint" class="muted-note">In-memory test only</span>
+          </div>
+
+          <form id="receipt-form" class="receipt-form" novalidate>
+            <div class="field-group">
+              <label for="receipt-scope-input" class="field-label">Scoped note (what you intend to allow)</label>
+              <input
+                id="receipt-scope-input"
+                type="text"
+                class="text-input"
+                maxlength="240"
+                placeholder="e.g., Read-only room availability checks; no bookings."
+                value="Read-only inspection of declared capabilities."
+              >
+            </div>
+
+            <div class="field-group">
+              <label for="receipt-ttl-select" class="field-label">Local reminder expiry (optional)</label>
+              <select id="receipt-ttl-select" class="select-input">
+                <option value="7" selected>7 days</option>
+                <option value="30">30 days</option>
+                <option value="1">24 hours</option>
+                <option value="0">No expiry</option>
+              </select>
+            </div>
+
+            <button id="issue-receipt-btn" type="submit" class="btn btn-primary btn-full">
+              Issue Scoped Receipt
+            </button>
+          </form>
+
+          <p class="tiny-note">
+            Stored only in this browser's <code>localStorage</code>. Not a cryptographic signature or a permission grant on other sites.
+          </p>
+        </section>
+
+        <section class="card" aria-labelledby="saved-receipts-heading">
+          <div class="card-header-row">
+            <h2 id="saved-receipts-heading" class="section-title">Saved Local Receipts</h2>
+            <span id="saved-receipts-count" class="pill pill-neutral">0</span>
+          </div>
+          <div id="saved-receipts-list" class="saved-receipts-list"></div>
+          <div class="saved-receipts-actions">
+            <button id="export-active-receipt-btn" type="button" class="btn btn-secondary btn-sm" disabled>
+              Export Active Receipt JSON
+            </button>
+            <button id="clear-receipts-btn" type="button" class="btn btn-ghost btn-sm" disabled>
+              Clear All
+            </button>
+          </div>
+        </section>
+
+        <section class="card">
+          <details id="share-embed-drawer" class="drawer drawer-flush">
+            <summary class="drawer-summary">Share Deep Link &amp; Embed Badge</summary>
+            <div class="drawer-body">
+              <div class="field-group">
+                <label for="deep-link-output" class="field-label">Deep Link (<code>?manifest=</code>)</label>
+                <div class="copy-row">
+                  <input id="deep-link-output" type="text" class="text-input mono-input" readonly>
+                  <button id="copy-deep-link-btn" type="button" class="btn btn-xs">Copy</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="embed-snippet-output" class="field-label">HTML Badge Snippet</label>
+                <textarea id="embed-snippet-output" class="code-textarea" rows="3" readonly></textarea>
+                <div class="drawer-actions">
+                  <button id="copy-embed-snippet-btn" type="button" class="btn btn-xs">Copy HTML Snippet</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Open Agentic Web In-Browser Assistant -->
+    <section id="assistant" class="card assistant" aria-labelledby="assistant-heading">
+      <div class="card-header-row">
+        <div>
+          <h2 id="assistant-heading" class="section-title">Ask Agent Passport</h2>
+          <p class="muted-text">
+            Ask about the loaded manifest, inspect another public URL or sample, check local receipts for drift, or record a scoped local receipt.
+          </p>
+        </div>
+        <span class="pill pill-accent">BYOK Browser Runtime</span>
+      </div>
+      <p class="assistant-note">
+        Your messages and the manifest summary this assistant reads go to the LLM provider you choose in AI model settings below. Irreversible actions (saving a local receipt) always require your browser confirmation first.
+      </p>
+      <p id="assistant-status" role="status">
+        Connecting the assistant... If this message stays, the assistant could not load. You can still inspect manifests and issue local receipts directly on this page.
+      </p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Agent Passport v1 &bull; Static Open Agentic Web Inspector</span>
+      <span>Zero server &bull; Local receipts only &bull; Reusable <code>passport-core.js</code> ES module</span>
+    </div>
+  </footer>
+
+  <!-- Browser-Owned Confirmation Modal for Irreversible issue_receipt -->
+  <dialog id="issue-receipt-dialog" class="confirm-dialog" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <span class="pill pill-flag">Confirmation Required (Irreversible Local Write)</span>
+        <h2 id="confirm-dialog-title" class="section-title">Confirm Scoped Local Receipt</h2>
+        <p class="muted-text">
+          Review the exact manifest details below before saving this receipt to your browser's local storage.
+        </p>
+      </div>
+
+      <dl class="confirm-grid">
+        <div>
+          <dt>Target URL</dt>
+          <dd id="confirm-target-url" class="mono-wrap">-</dd>
+        </div>
+        <div>
+          <dt>Network &amp; Front Agent</dt>
+          <dd><code id="confirm-network-name">-</code> / <code id="confirm-front-agent">-</code></dd>
+        </div>
+        <div>
+          <dt>Manifest SHA-256</dt>
+          <dd id="confirm-fingerprint" class="mono-wrap">-</dd>
+        </div>
+        <div>
+          <dt>Observed Flags</dt>
+          <dd id="confirm-flags">-</dd>
+        </div>
+        <div>
+          <dt>Scoped Note</dt>
+          <dd id="confirm-scope-note">-</dd>
+        </div>
+        <div>
+          <dt>Expiry</dt>
+          <dd id="confirm-ttl">-</dd>
+        </div>
+      </dl>
+
+      <p class="tiny-note">
+        This records a local browser receipt only. It is not a cryptographic signature, security verdict, or permission grant on other sites.
+      </p>
+
+      <div class="dialog-actions">
+        <button id="confirm-cancel-btn" type="button" class="btn btn-secondary">Cancel (Save Nothing)</button>
+        <button id="confirm-approve-btn" type="button" class="btn btn-primary">Confirm &amp; Save Local Receipt</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./site.js"></script>
+</body>
+</html>

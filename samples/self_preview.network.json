@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "description": "Two-agent network for Agent Passport: inspects public Open Agentic Web manifests, explains policy and capability flags in plain language, and records browser-confirmed local receipts."
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 10,
+  "tools": [
+    {
+      "name": "passport_assistant",
+      "function": {
+        "description": "Helps visitors inspect public Open Agentic Web manifests, check existing local receipts for drift, and record scoped local receipts.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Visitor question or manifest inspection request."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are the assistant on Agent Passport. Base all facts strictly on website_* tool results. Never issue a binary safe/unsafe security verdict; describe declared metadata and factual flags only. Delegate plain-language explanations of Open Agentic Web flags or spec concepts to risk_explainer when helpful. Before calling website_issue_receipt, always read website_get_site_state to pass the current expected_state_version and expected_manifest_sha256.",
+      "tools": [
+        "risk_explainer"
+      ]
+    },
+    {
+      "name": "risk_explainer",
+      "function": {
+        "description": "Explains Open Agentic Web manifest fields, risk flags, CORS boundaries, and local receipt drift in plain language without giving a security verdict.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "flags_summary": {
+              "type": "string",
+              "description": "Observed manifest summary and flag list to explain."
+            },
+            "question": {
+              "type": "string",
+              "description": "Specific visitor question about the manifest or spec."
+            }
+          },
+          "required": [
+            "flags_summary"
+          ]
+        }
+      },
+      "instructions": "Translate Open Agentic Web manifest fields (peer_policy, allowed_peers, actions.agentTools, deployment.mode, agent_mcp, SHA-256 drift) into concise, plain-language explanations. Never claim a site is safe or unsafe. Remind visitors that declared action names are heuristics and that actual action confirmation is enforced by each site's browser runtime.",
+      "tools": []
+    }
+  ]
+}
